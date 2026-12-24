@@ -1,5 +1,6 @@
 import 'package:fl_clash/common/app_ports.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/flclash_wrt/flclash_wrt.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/ui/icons/app_glyphs.dart';
 import 'package:fl_clash/views/profiles/edit.dart';
@@ -71,6 +72,12 @@ class Navigation implements NavigationPort {
         glyph: AppGlyphs.tools,
         label: PageLabel.tools,
         builder: (_) => const ToolsView(),
+        modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
+      ),
+      NavigationItem(
+        glyph: AppGlyphs.wifi,
+        label: PageLabel.flclashWrt,
+        builder: (_) => const FlClashWrtView(),
         modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
       ),
     ];

@@ -13,8 +13,6 @@ import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:fl_clash/features/flclash_wrt/flclash_wrt.dart';
-
 import 'config/dns.dart';
 import 'config/mitm.dart';
 import 'config/network.dart';
@@ -73,7 +71,6 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _DnsItem(),
         if (system.isAndroid) const _AccessItem(),
         const TailscaleEntry(),
-        const FlClashWrtEntry(),
       ],
     );
   }

@@ -554,6 +554,7 @@ enum PageLabel {
   proxies,
   profiles,
   tools,
+  flclashWrt,
   logs,
   requests,
   resources,
