@@ -40,11 +40,11 @@ class FlwClient {
   }
 
   Future<Map<String, dynamic>> _post(Map<String, dynamic> body) async {
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 12)
-      ..idleTimeout = const Duration(seconds: 12)
-      ..findProxy = (_) => 'DIRECT'
-      ..badCertificateCallback = (_, __, ___) => true;
+    final client = HttpClient();
+    client.connectionTimeout = const Duration(seconds: 12);
+    client.idleTimeout = const Duration(seconds: 12);
+    client.findProxy = (_) => 'DIRECT';
+    client.badCertificateCallback = (_, __, ___) => true;
     try {
       final req = await client.postUrl(_ubusUri);
       req.headers.set(HttpHeaders.contentTypeHeader, 'application/json');
