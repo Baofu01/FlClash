@@ -327,8 +327,14 @@ class _DesktopDashboard extends ConsumerWidget {
             ? const [
                 (1, NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
                 (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
+                (1, FlClashWrtTile()),
               ]
-            : const [(2, VpnTile())];
+            : const [
+                (1, VpnTile()),
+                (1, FlClashWrtTile()),
+              ];
+        final modeCols =
+            _gridColumns - switches.fold<int>(0, (n, e) => n + e.$1);
         final summaries = row(const [
           (2, ConnectionStatsCard()),
           (2, ProxyGroupsSummaryCard()),
@@ -352,7 +358,10 @@ class _DesktopDashboard extends ConsumerWidget {
                       SizedBox(height: heights.top, child: _topRow(row)),
                       fixed(
                         heights.control,
-                        row([(2, const OutboundModeBar()), ...switches]),
+                        row([
+                          (modeCols, const OutboundModeBar()),
+                          ...switches,
+                        ]),
                       ),
                       SizedBox(
                         height: heights.middle,

@@ -20,6 +20,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.vpnButton ||
     DashboardWidget.networkTakeover => true,
     DashboardWidget.serviceStatus ||
+    DashboardWidget.flclashWrt ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
     DashboardWidget.connectionStats ||
@@ -35,6 +36,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.vpnButton ||
     DashboardWidget.networkTakeover => heights.control,
     DashboardWidget.serviceStatus ||
+    DashboardWidget.flclashWrt ||
     DashboardWidget.profiles ||
     DashboardWidget.intranetIp ||
     DashboardWidget.memoryInfo ||
@@ -50,6 +52,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkTakeover => false,
     DashboardWidget.currentOutbound ||
     DashboardWidget.serviceStatus ||
+    DashboardWidget.flclashWrt ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
     DashboardWidget.connectionStats ||
@@ -91,6 +94,7 @@ extension DashboardWidgetGrid on DashboardWidget {
           );
         },
       ),
+      DashboardWidget.flclashWrt => const FlClashWrtStatusCard(),
       DashboardWidget.profiles => const ProfilesCard(),
       DashboardWidget.proxyGroups => const ProxyGroupsSummaryCard(),
       DashboardWidget.connectionStats => const ConnectionStatsCard(),

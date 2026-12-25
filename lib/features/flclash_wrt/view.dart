@@ -59,7 +59,7 @@ class _FlClashWrtViewState extends State<FlClashWrtView> {
       _conn = conn;
       _ready = true;
     });
-    if (conn.host.isNotEmpty && conn.password.isNotEmpty) {
+    if (conn.isConfigured) {
       await _detect(silent: true);
     }
   }
@@ -96,11 +96,11 @@ class _FlClashWrtViewState extends State<FlClashWrtView> {
 
   Future<void> _detect({bool silent = false}) async {
     await _run(() async {
-      if (_conn.host.trim().isEmpty) {
-        throw FlwException('请填写路由器地址');
+      if (!_conn.isConfigured) {
+        throw FlwException('请填写内网或外网地址，并设置密码');
       }
       await _store.save(_conn);
-      final client = FlwClient(_conn);
+      final client = await FlwClient.connect(_conn);
       final result = await client.detect();
       if (!result.detected) {
         setState(() {
@@ -114,10 +114,13 @@ class _FlClashWrtViewState extends State<FlClashWrtView> {
         }
         return;
       }
+      final via = client.via == FlwEndpointKind.remote ? '外网' : '内网';
       setState(() {
         _client = client;
         _status = result.status;
-        _tip = result.status?.online == true ? '运行中' : '已连接，当前未运行';
+        _tip = result.status?.online == true
+            ? '运行中（$via）'
+            : '已连接（$via），当前未运行';
       });
       if (!silent) {
         dialogs.showBanner(_tip!);
@@ -215,19 +218,37 @@ class _FlClashWrtViewState extends State<FlClashWrtView> {
   }
 
   Widget _routerSection() {
+    final lan = _conn.lanDisplay;
+    final remote = _conn.remoteDisplay;
     return generateSection(
       title: '路由器',
       items: [
         ListItem.input(
           leading: const GlyphIcon(AppGlyphs.wifi),
-          title: const Text('地址'),
-          subtitle: Text(_conn.host.isEmpty ? '例如 192.168.6.1' : _conn.host),
-          dialogTitle: '路由器地址',
-          value: _conn.host,
+          title: const Text('内网地址'),
+          subtitle: Text(lan.isEmpty ? '例如 192.168.6.1' : lan),
+          dialogTitle: '内网地址',
+          value: lan.isEmpty ? _conn.host : lan,
           hintText: '192.168.6.1',
           onChanged: (value) {
             if (value == null) return;
-            _persist(_conn.copyWith(host: value.trim()));
+            _persist(_conn.withAddressInput(value, FlwEndpointKind.lan));
+          },
+        ),
+        ListItem.input(
+          leading: const GlyphIcon(AppGlyphs.wifi),
+          title: const Text('外网地址'),
+          subtitle: Text(
+            remote.isEmpty
+                ? '例如 https://router.example.com'
+                : remote,
+          ),
+          dialogTitle: '外网地址',
+          value: remote.isEmpty ? _conn.remoteHost : remote,
+          hintText: 'https://xxx.trycloudflare.com',
+          onChanged: (value) {
+            if (value == null) return;
+            _persist(_conn.withAddressInput(value, FlwEndpointKind.remote));
           },
         ),
         ListItem.input(
@@ -256,7 +277,7 @@ class _FlClashWrtViewState extends State<FlClashWrtView> {
         ),
         ListItem(
           title: const Text('检测连接'),
-          subtitle: Text(_tip ?? '登录并检测 FlClash Wrt'),
+          subtitle: Text(_tip ?? '优先内网，不通再试外网'),
           trailing: const GlyphIcon(AppGlyphs.search),
           onTap: _busy ? null : () => _detect(),
         ),

@@ -30,7 +30,8 @@ class UpdateAction extends _$UpdateAction {
       case UpdateIdle():
         break;
     }
-    if (!user && !ref.read(appSettingProvider).autoCheckUpdate) {
+    // Fork: never auto-prompt for upstream updates.
+    if (!user) {
       return Future.value(UpdateCheckOutcome.settled);
     }
     _state = UpdateChecking(user: user);

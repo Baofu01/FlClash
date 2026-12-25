@@ -140,7 +140,8 @@ class Preferences {
 
   Future<bool> saveConfig(Config config) async {
     final preferences = await _store.value;
-    return preferences?.setString(configKey, json.encode(config)) ?? false;
+    return preferences?.setString(configKey, json.encode(config.toJson())) ??
+        false;
   }
 
   Future<SystemDnsRecord?> getSystemDnsRecord() async {

@@ -145,6 +145,7 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.networkTakeover,
   DashboardWidget.intranetIp,
   DashboardWidget.serviceStatus,
+  DashboardWidget.flclashWrt,
   DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
   DashboardWidget.connectionStats,
@@ -198,6 +199,7 @@ const List<DashboardWidget> dashboardSlotWidgets = [
   DashboardWidget.intranetIp,
   DashboardWidget.profiles,
   DashboardWidget.serviceStatus,
+  DashboardWidget.flclashWrt,
   DashboardWidget.memoryInfo,
   DashboardWidget.usageToday,
 ];
@@ -208,7 +210,7 @@ const List<DashboardWidget> defaultDashboardSlots = [
   DashboardWidget.intranetIp,
   DashboardWidget.profiles,
   DashboardWidget.serviceStatus,
-  DashboardWidget.memoryInfo,
+  DashboardWidget.flclashWrt,
 ];
 
 /// The four column grid has no hole to leave, so [dashboardSlotWidgets] fill it.
@@ -219,7 +221,22 @@ List<DashboardWidget> dashboardSlotsFromJson(List<dynamic>? dashboardSlots) {
       if (dashboardSlotWidgets.contains(byName[name])) byName[name]!,
     ...dashboardSlotWidgets,
   };
-  return slots.take(dashboardSlotCount).toList();
+  return _withFlClashWrtSlot(slots.take(dashboardSlotCount).toList());
+}
+
+/// Wide desktop uses [dashboardSlots] for the third row; inject Wrt there.
+List<DashboardWidget> _withFlClashWrtSlot(List<DashboardWidget> slots) {
+  if (slots.contains(DashboardWidget.flclashWrt)) return slots;
+  final next = [...slots];
+  final mem = next.indexOf(DashboardWidget.memoryInfo);
+  if (mem >= 0) {
+    next[mem] = DashboardWidget.flclashWrt;
+  } else if (next.isNotEmpty) {
+    next[next.length - 1] = DashboardWidget.flclashWrt;
+  } else {
+    next.add(DashboardWidget.flclashWrt);
+  }
+  return next.take(dashboardSlotCount).toList();
 }
 
 /// The current outbound card cannot be removed: a list without it predates it.
@@ -231,11 +248,13 @@ List<DashboardWidget> dashboardWidgetsFromJson(
   }
   final byName = DashboardWidget.values.asNameMap();
   if (dashboardWidgets.contains(DashboardWidget.currentOutbound.name)) {
-    return dashboardWidgets
-        .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
-        .nonNulls
-        .toSet()
-        .toList();
+    return _withFlClashWrt(
+      dashboardWidgets
+          .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
+          .nonNulls
+          .toSet()
+          .toList(),
+    );
   }
   final names = {
     for (final name in dashboardWidgets)
@@ -252,7 +271,19 @@ List<DashboardWidget> dashboardWidgetsFromJson(
       !dashboardWidgets.every(_retiredDashboardWidgets.contains)) {
     return platformDefaultDashboardWidgets;
   }
-  return {DashboardWidget.currentOutbound, ...kept}.toList();
+  return _withFlClashWrt({DashboardWidget.currentOutbound, ...kept}.toList());
+}
+
+List<DashboardWidget> _withFlClashWrt(List<DashboardWidget> widgets) {
+  if (widgets.contains(DashboardWidget.flclashWrt)) return widgets;
+  final next = [...widgets];
+  final at = next.indexOf(DashboardWidget.serviceStatus);
+  if (at >= 0) {
+    next.insert(at + 1, DashboardWidget.flclashWrt);
+  } else {
+    next.add(DashboardWidget.flclashWrt);
+  }
+  return next;
 }
 
 Object? _readSidebarExpanded(Map<dynamic, dynamic> json, String key) {
@@ -319,7 +350,7 @@ abstract class AppSettingProps with _$AppSettingProps {
     @JsonKey(readValue: _readTabAnimation)
     TabAnimation tabAnimation,
     @Default(true) bool floatingNavigationBar,
-    @Default(true) bool autoCheckUpdate,
+    @Default(false) bool autoCheckUpdate,
     @Default(UpdateChannel.stable) UpdateChannel updateChannel,
     @Default(true)
     @JsonKey(readValue: _readSidebarExpanded)

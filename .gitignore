@@ -90,3 +90,7 @@ plugins/native/rust/target/
 **/*.dll
 **/*.exe
 **/*.pdb
+
+# Gradle local caches
+**/.gradle/
+

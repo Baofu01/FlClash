@@ -106,7 +106,8 @@ void main() {
     final upload = rectOf(tester, SpeedCard);
     final mode = rectOf(tester, OutboundModeBar);
     final systemProxy = tester.getRect(find.byType(NetworkTakeoverTile).first);
-    final tun = tester.getRect(find.byType(NetworkTakeoverTile).last);
+    final tun = tester.getRect(find.byType(NetworkTakeoverTile).at(1));
+    final wrt = rectOf(tester, FlClashWrtTile);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final service = rectOf(tester, ServiceStatusCard);
@@ -118,9 +119,11 @@ void main() {
     expect(current.width, closeTo(upload.width * 2 + 16, 0.01));
     expect(mode.top, current.bottom + 16);
     expect(mode.height, 64);
-    expect(mode.width, closeTo(current.width, 0.01));
-    expect(systemProxy.left, closeTo(upload.left, 0.01));
-    expect(tun.right, closeTo(upload.right + 16 + upload.width, 0.01));
+    expect(mode.width, closeTo(upload.width, 0.01));
+    expect(systemProxy.width, closeTo(upload.width, 0.01));
+    expect(tun.width, closeTo(upload.width, 0.01));
+    expect(wrt.width, closeTo(upload.width, 0.01));
+    expect(wrt.right, closeTo(upload.right + 16 + upload.width, 0.01));
     expect(intranet.top, mode.bottom + 16);
     expect(intranet.height, 176);
     expect(profile.top, intranet.top);
@@ -458,7 +461,9 @@ void main() {
 
       final mode = rectOf(tester, OutboundModeBar);
       final vpn = rectOf(tester, VpnTile);
-      expect(vpn.width, closeTo(mode.width, 0.01));
+      final wrt = rectOf(tester, FlClashWrtTile);
+      expect(vpn.width, closeTo(wrt.width, 0.01));
+      expect(vpn.width + wrt.width, closeTo(mode.width, 1));
       expect(vpn.height, mode.height);
       expect(find.byType(NetworkTakeoverTile), findsNothing);
       expect(find.byType(StatusCard), findsOneWidget);

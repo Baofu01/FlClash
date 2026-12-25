@@ -460,6 +460,7 @@ enum DashboardWidget {
   vpnButton(platforms: [SupportPlatform.Android]),
   networkTakeover(platforms: desktopPlatforms),
   serviceStatus,
+  flclashWrt,
   profiles,
   proxyGroups,
   connectionStats,

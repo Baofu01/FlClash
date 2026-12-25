@@ -158,7 +158,17 @@ abstract class CargoBuild : DefaultTask() {
         abis.get().forEach { (triple, abi, clangPrefix) ->
             val underscored = triple.replace('-', '_')
             val dist = temporaryDir.resolve("dist/$abi")
-            val clang = bin.resolve("$clangPrefix$api-clang").path
+            // Windows NDK ships bash stubs without .exe; cgo/cargo only start .exe. Prefer the
+            // real wrappers (or clang.exe fallbacks) when present.
+            fun ndkTool(name: String): String {
+                val exe = bin.resolve("$name.exe")
+                if (exe.isFile) return exe.path
+                val plain = bin.resolve(name)
+                if (plain.isFile) return plain.path
+                throw GradleException("NDK tool missing: $name under $bin")
+            }
+            val clang = ndkTool("$clangPrefix$api-clang")
+            val clangxx = ndkTool("$clangPrefix$api-clang++")
             // boring-sys assembles its own Android CMake arguments, which recent CMake rejects at link time,
             // and it honours a toolchain file instead.
             val toolchain = temporaryDir.resolve("$abi.toolchain.cmake")
@@ -175,14 +185,24 @@ abstract class CargoBuild : DefaultTask() {
                 environment("ANDROID_NDK_HOME", ndk.path)
                 environment("ANDROID_NDK_ROOT", ndk.path)
                 environment("CC_$underscored", clang)
-                environment("CXX_$underscored", "$clang++")
-                environment("AR_$underscored", bin.resolve("llvm-ar").path)
+                environment("CXX_$underscored", clangxx)
+                environment("AR_$underscored", ndkTool("llvm-ar"))
                 environment("CARGO_TARGET_${underscored.uppercase()}_LINKER", clang)
                 environment("CMAKE_TOOLCHAIN_FILE_$underscored", toolchain.path)
-                // bindgen runs the host's libclang, which does not know the NDK sysroot.
+                // bindgen runs the host's libclang, which does not know the NDK sysroot or
+                // clang resource headers (stddef.h). Forward slashes: backslashes are escapes.
+                val sysroot = host.resolve("sysroot").path.replace('\\', '/')
+                val resourceDir =
+                    host
+                        .resolve("lib/clang")
+                        .listFiles()
+                        ?.firstOrNull { it.isDirectory }
+                        ?.path
+                        ?.replace('\\', '/')
+                        ?: throw GradleException("NDK clang resource dir missing under $host/lib/clang")
                 environment(
                     "BINDGEN_EXTRA_CLANG_ARGS_$underscored",
-                    "--sysroot=${host.resolve("sysroot").path} --target=$clangPrefix$api",
+                    "--sysroot=$sysroot -resource-dir=$resourceDir --target=$clangPrefix$api",
                 )
                 // The APK ships no libc++_shared.so for boring-sys to load.
                 environment("BORING_BSSL_RUST_CPPLIB", "c++_static")

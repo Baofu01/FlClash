@@ -47,7 +47,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
       ) ??
       TabAnimation.fade,
   floatingNavigationBar: json['floatingNavigationBar'] as bool? ?? true,
-  autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? true,
+  autoCheckUpdate: json['autoCheckUpdate'] as bool? ?? false,
   updateChannel:
       $enumDecodeNullable(_$UpdateChannelEnumMap, json['updateChannel']) ??
       UpdateChannel.stable,
@@ -194,6 +194,7 @@ const _$DashboardWidgetEnumMap = {
   DashboardWidget.vpnButton: 'vpnButton',
   DashboardWidget.networkTakeover: 'networkTakeover',
   DashboardWidget.serviceStatus: 'serviceStatus',
+  DashboardWidget.flclashWrt: 'flclashWrt',
   DashboardWidget.profiles: 'profiles',
   DashboardWidget.proxyGroups: 'proxyGroups',
   DashboardWidget.connectionStats: 'connectionStats',
@@ -664,15 +665,15 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
 
 Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'currentProfileId': instance.currentProfileId,
-  'hotKeyActions': instance.hotKeyActions,
-  'appSettingProps': instance.appSettingProps,
-  'davProps': instance.davProps,
-  'networkProps': instance.networkProps,
-  'vpnProps': instance.vpnProps,
-  'themeProps': instance.themeProps,
-  'proxiesStyleProps': instance.proxiesStyleProps,
-  'windowGeometry': instance.windowProps,
-  'patchClashConfig': instance.patchClashConfig,
+  'hotKeyActions': instance.hotKeyActions.map((e) => e.toJson()).toList(),
+  'appSettingProps': instance.appSettingProps.toJson(),
+  'davProps': instance.davProps?.toJson(),
+  'networkProps': instance.networkProps.toJson(),
+  'vpnProps': instance.vpnProps.toJson(),
+  'themeProps': instance.themeProps.toJson(),
+  'proxiesStyleProps': instance.proxiesStyleProps.toJson(),
+  'windowGeometry': instance.windowProps.toJson(),
+  'patchClashConfig': instance.patchClashConfig.toJson(),
   'excludeSSIDs': instance.excludeSSIDs,
-  'tailscale': instance.tailscale,
+  'tailscale': instance.tailscale.toJson(),
 };

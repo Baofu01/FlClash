@@ -3,4 +3,7 @@ channel = "1.100.0"
 components = ["rustfmt"]
 targets = [
   "x86_64-pc-windows-msvc",
+  "aarch64-linux-android",
+  "armv7-linux-androideabi",
+  "x86_64-linux-android",
 ]

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wrt_glass_fill">#E61C1C1E</color>
+    <color name="wrt_glass_stroke">#33FFFFFF</color>
+    <color name="wrt_glass_group_fill">#33FFFFFF</color>
+    <color name="wrt_segment_track">#33FFFFFF</color>
+    <color name="wrt_segment_selected">#66FFFFFF</color>
+    <color name="wrt_hairline">#26FFFFFF</color>
+    <color name="wrt_badge_fill">#33FFFFFF</color>
+    <color name="wrt_title">#FFFFFFFF</color>
+    <color name="wrt_label">#FFFFFFFF</color>
+    <color name="wrt_secondary">#99EBEBF5</color>
+    <color name="wrt_accent">#FF0A84FF</color>
+</resources>

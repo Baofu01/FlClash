@@ -1,4 +1,5 @@
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/flclash_wrt/flclash_wrt.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/foundation.dart' show VoidCallback, visibleForTesting;
@@ -226,7 +227,31 @@ class AppTray implements TrayPort {
         onSelected: systemAction.copyProxyEnv,
       ),
       const TrayMenuSeparator(),
+      ..._buildFlClashWrtMenu(read: read),
       exitItem,
+    ];
+  }
+
+  List<TrayMenuItem> _buildFlClashWrtMenu({required ProviderReader read}) {
+    final flw = read(flwTrayProvider);
+    return [
+      TrayMenuCheckbox(
+        label: 'FlClash Wrt 代理',
+        checked: flw.online,
+        enabled: flw.configured && !flw.busy,
+        detail: !flw.configured
+            ? '未配置'
+            : flw.busy
+            ? '检测中'
+            : [
+                flw.online ? '运行中' : '已停止',
+                if (flw.viaLabel.isNotEmpty) flw.viaLabel,
+              ].join(' · '),
+        onSelected: () {
+          read(flwTrayProvider.notifier).toggle();
+        },
+      ),
+      const TrayMenuSeparator(),
     ];
   }
 

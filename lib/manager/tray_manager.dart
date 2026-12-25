@@ -4,6 +4,7 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/tray.dart';
 import 'package:fl_clash/common/window.dart';
 import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/features/flclash_wrt/flclash_wrt.dart';
 import 'package:fl_clash/providers/action.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/state.dart';
@@ -30,6 +31,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
     super.initState();
     _subscription = Tray.instance.events.listen(_handleTrayEvent);
     ref.listenManual(trayStateProvider, (_, _) => _requestUpdate());
+    ref.listenManual(flwTrayProvider, (_, _) => _requestUpdate());
     ref.listenManual(loadedLocaleProvider, (prev, next) {
       if (prev != null) {
         _requestUpdate();
@@ -93,6 +95,7 @@ class _TrayManagerState extends ConsumerState<TrayManager> {
       case TrayIconActivated():
         window?.show();
       case TrayMenuRequested():
+        unawaited(ref.read(flwTrayProvider.notifier).refresh(silent: true));
         _reportFailure(Tray.instance.openMenu());
       case TrayMenuItemSelected():
         break;

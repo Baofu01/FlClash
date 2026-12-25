@@ -18,14 +18,41 @@ class FlwException implements Exception {
 ///
 /// Always uses DIRECT (no system proxy) so LAN router calls stay local
 /// even when FlClash itself is the system proxy.
+///
+/// Prefer [connect]: it tries 内网 first, then 外网.
 class FlwClient {
-  FlwClient(this.connection);
+  FlwClient(this.connection, {this.via = FlwEndpointKind.lan});
 
   FlwConnection connection;
+  FlwEndpointKind via;
 
   String? _sessionId;
   DateTime? _expiresAt;
   Map<String, dynamic>? acls;
+
+  /// Open a session: try LAN then remote; first success wins.
+  static Future<FlwClient> connect(FlwConnection settings) async {
+    final endpoints = settings.endpoints;
+    if (endpoints.isEmpty) {
+      throw FlwException('请填写内网或外网路由器地址');
+    }
+    final errors = <String>[];
+    for (final endpoint in endpoints) {
+      final client = FlwClient(
+        settings.forEndpoint(endpoint),
+        via: endpoint.kind,
+      );
+      try {
+        await client.login();
+        return client;
+      } on FlwException catch (e) {
+        errors.add('${endpoint.label}：${e.message}');
+      } catch (e) {
+        errors.add('${endpoint.label}：$e');
+      }
+    }
+    throw FlwException(errors.join('；'));
+  }
 
   Uri get _ubusUri {
     final scheme = connection.scheme == 'https' ? 'https' : 'http';
@@ -39,10 +66,18 @@ class FlwClient {
     );
   }
 
+  Duration get _connectTimeout {
+    // Fail over to 外网 faster when both are configured.
+    if (via == FlwEndpointKind.lan && connection.remoteHost.trim().isNotEmpty) {
+      return const Duration(seconds: 4);
+    }
+    return const Duration(seconds: 12);
+  }
+
   Future<Map<String, dynamic>> _post(Map<String, dynamic> body) async {
     final client = HttpClient();
-    client.connectionTimeout = const Duration(seconds: 12);
-    client.idleTimeout = const Duration(seconds: 12);
+    client.connectionTimeout = _connectTimeout;
+    client.idleTimeout = _connectTimeout;
     client.findProxy = (_) => 'DIRECT';
     client.badCertificateCallback = (_, __, ___) => true;
     try {
@@ -152,9 +187,10 @@ class FlwClient {
     final ubusAcl = acls?['ubus'];
     final hasFlw = ubusAcl is Map && ubusAcl.containsKey('flw');
     if (!hasFlw) {
-      return const FlwDetectResult(
+      return FlwDetectResult(
         detected: false,
         reason: '路由器上未发现 FlClash Wrt（flw），请确认已安装',
+        via: via,
       );
     }
     try {
@@ -163,9 +199,23 @@ class FlwClient {
         detected: true,
         online: status.online,
         status: status,
+        via: via,
       );
     } on FlwException catch (e) {
-      return FlwDetectResult(detected: true, reason: e.message);
+      return FlwDetectResult(detected: true, reason: e.message, via: via);
+    }
+  }
+
+  /// Detect using LAN first, then remote.
+  static Future<(FlwClient?, FlwDetectResult)> detectConnection(
+    FlwConnection settings,
+  ) async {
+    try {
+      final client = await connect(settings);
+      final result = await client.detect();
+      return (client, result);
+    } on FlwException catch (e) {
+      return (null, FlwDetectResult(detected: false, reason: e.message));
     }
   }
 

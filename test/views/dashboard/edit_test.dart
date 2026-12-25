@@ -1196,7 +1196,17 @@ void main() {
       seed(const [DashboardWidget.currentOutbound, DashboardWidget.memoryInfo]);
       container
           .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(trafficStatistics: false));
+          .update(
+            (state) => state.copyWith(
+              trafficStatistics: false,
+              dashboardSlots: const [
+                DashboardWidget.intranetIp,
+                DashboardWidget.profiles,
+                DashboardWidget.serviceStatus,
+                DashboardWidget.memoryInfo,
+              ],
+            ),
+          );
       await pumpDashboard(
         tester,
         platform: SupportPlatform.MacOS,
@@ -1266,7 +1276,7 @@ void main() {
       platform: SupportPlatform.MacOS,
       size: const Size(1220, 900),
     );
-    final memory = tester.getRect(find.byType(MemoryInfo));
+    final wrt = tester.getRect(find.byType(FlClashWrtStatusCard));
     await edit(tester);
 
     expect(find.byType(DashboardEditSway), findsNothing);
@@ -1274,23 +1284,24 @@ void main() {
       'Intranet IP',
       'Profile',
       'Service status',
-      'Memory info',
+      'FlClash Wrt',
     ]) {
       expect(find.byTooltip('Replace $label'), findsOneWidget);
     }
 
-    await tester.tap(find.byTooltip('Replace Memory info'));
+    await tester.tap(find.byTooltip('Replace FlClash Wrt'));
     await settle(tester);
 
     final sheet = find.byType(DashboardSlotSheet);
     Finder offered(Type card) =>
         find.descendant(of: sheet, matching: find.byType(card));
     expect(offered(UsageTodayCard), findsOneWidget);
+    expect(offered(MemoryInfo), findsOneWidget);
     for (final shown in const [
       IntranetIpCard,
       ProfilesCard,
       ServiceStatusCard,
-      MemoryInfo,
+      FlClashWrtStatusCard,
     ]) {
       expect(offered(shown), findsNothing);
     }
@@ -1305,8 +1316,8 @@ void main() {
       DashboardWidget.usageToday,
     ]);
     expect(sheet, findsNothing);
-    expect(find.byType(MemoryInfo), findsNothing);
-    expect(tester.getRect(find.byType(UsageTodayCard)), memory);
+    expect(find.byType(FlClashWrtStatusCard), findsNothing);
+    expect(tester.getRect(find.byType(UsageTodayCard)), wrt);
     expect(find.byTooltip('Replace Traffic usage'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Done'));

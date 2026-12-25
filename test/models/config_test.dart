@@ -227,10 +227,12 @@ void main() {
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.usageToday,
+        DashboardWidget.flclashWrt,
       ]);
       expect(restored.toJson()['dashboardWidgets'], [
         'currentOutbound',
         'usageToday',
+        'flclashWrt',
       ]);
     });
 
@@ -242,6 +244,7 @@ void main() {
         DashboardWidget.currentOutbound,
         DashboardWidget.networkSpeed,
         DashboardWidget.profiles,
+        DashboardWidget.flclashWrt,
       ]);
 
       final both = AppSettingProps.fromJson({
@@ -250,6 +253,7 @@ void main() {
       expect(both.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.networkSpeed,
+        DashboardWidget.flclashWrt,
       ]);
     });
 
@@ -285,7 +289,7 @@ void main() {
       });
       expect(restored.dashboardSlots, [
         DashboardWidget.usageToday,
-        DashboardWidget.memoryInfo,
+        DashboardWidget.flclashWrt,
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
       ]);
@@ -373,7 +377,10 @@ void main() {
         ['runTime'],
       ]) {
         final restored = AppSettingProps.fromJson({'dashboardWidgets': saved});
-        expect(restored.dashboardWidgets, [DashboardWidget.currentOutbound]);
+        expect(restored.dashboardWidgets, [
+          DashboardWidget.currentOutbound,
+          DashboardWidget.flclashWrt,
+        ]);
       }
     });
 
@@ -390,6 +397,7 @@ void main() {
         DashboardWidget.currentOutbound,
         DashboardWidget.intranetIp,
         DashboardWidget.profiles,
+        DashboardWidget.flclashWrt,
       ]);
     });
 
@@ -411,6 +419,7 @@ void main() {
         DashboardWidget.connectionStats,
         DashboardWidget.networkTakeover,
         DashboardWidget.vpnButton,
+        DashboardWidget.flclashWrt,
       ]);
     });
 
@@ -1427,6 +1436,7 @@ void main() {
       expect(props.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.proxyGroups,
+        DashboardWidget.flclashWrt,
       ]);
       expect(props.hideIp, true);
     });
@@ -1448,7 +1458,11 @@ void main() {
           'memoryInfo',
           'overrideNtpButton',
         ]),
-        [DashboardWidget.currentOutbound, DashboardWidget.memoryInfo],
+        [
+          DashboardWidget.currentOutbound,
+          DashboardWidget.memoryInfo,
+          DashboardWidget.flclashWrt,
+        ],
       );
     });
 

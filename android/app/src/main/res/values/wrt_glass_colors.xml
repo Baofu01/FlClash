@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- iOS-like light glass; alpha further tuned at runtime when blur is on/off. -->
+    <color name="wrt_glass_fill">#E6F2F2F7</color>
+    <color name="wrt_glass_stroke">#33FFFFFF</color>
+    <color name="wrt_glass_group_fill">#99FFFFFF</color>
+    <color name="wrt_segment_track">#1A3C3C43</color>
+    <color name="wrt_segment_selected">#FFFFFFFF</color>
+    <color name="wrt_hairline">#143C3C43</color>
+    <color name="wrt_badge_fill">#29FFFFFF</color>
+    <color name="wrt_title">#FF000000</color>
+    <color name="wrt_label">#FF000000</color>
+    <color name="wrt_secondary">#993C3C43</color>
+    <color name="wrt_accent">#FF007AFF</color>
+</resources>
